@@ -245,3 +245,78 @@ The exact units and the precise meanings of `Ae`, `Wz`, and `KuK` are not fully
 documented in the current project. Physical conclusions should therefore use
 relative trends until the experimental setup documentation confirms those
 definitions and calibrations.
+
+## Relevance of the Attached Paper
+
+The attached paper, *Reduction of experimental efforts for predicting milling
+stability affected by concept drift using transfer learning on multiple machine
+tools*, is relevant as a methodology and physics reference. It is not a direct
+description of this exact dataset.
+
+### What the paper studies
+
+The paper predicts milling stability and chatter behaviour while reducing the
+number of required cutting experiments. Its reference experiment used:
+
+- four-fluted, 12 mm end mills,
+- AISI 4140 workpiece material,
+- spindle speeds from approximately 4,000 to 8,000 rpm,
+- feed per tooth of `0.08 mm`,
+- fixed axial depth of cut of `4.6 mm`,
+- varying radial depth of cut `ae`,
+- several tool-wear states, and
+- two different machine tools.
+
+The reference machine used 1,037 milling experiments. The second machine used
+1,065 experiments for evaluation, while the transfer-learning procedure showed
+that 173 additional tests could provide a useful adaptation in the reported
+case. This represented an 83.32% reduction compared with repeating the full
+experimental effort.
+
+The paper's central physical idea is that stability depends not only on the
+nominal cutting parameters, but also on the dynamic behaviour of the specific
+machine, spindle, tool holder, and tool. It uses modal or frequency-response
+information, spindle speed, radial engagement, tool wear, and measured
+vibration or acoustic signals to predict stable and unstable cutting regions.
+
+### How the paper maps to this project
+
+| Paper concept | Related project data | Current status |
+| --- | --- | --- |
+| Spindle speed `n` | `Drehzahl` in filenames | Available; rotation frequency is calculated in the notebook. |
+| Feed per tooth | `fz` in filenames | Available; useful for chip-load and force comparisons. |
+| Radial engagement `ae` | `Ae` in filenames | Related field exists, but its exact physical definition is not confirmed. |
+| Tool geometry or tool identity | `Wz` and `Ae` groups | Available as grouping fields, but their meanings require project documentation. |
+| Cutting load | `fx`, `fy`, `fz` | Available in the measurement NPZ files. |
+| Structural movement | `dx`, `dy`, KuK eddy channels | Available, but units and calibration are not yet verified. |
+| Dynamic behaviour / FRF | Modal `hammer` and `acc` signals | Available; the notebook estimates a rough response-to-input spectrum. |
+| Tool wear `sw` | No clearly named wear field found | Missing or not yet identified. |
+| Stable/chatter label | No validated label found | Missing; it must be derived from vibration or force data. |
+| Machine identity | No explicit machine field in the shown filenames | Missing for transfer-learning analysis. |
+
+The paper therefore suggests a possible future direction for this project:
+combine machining parameters, force features, modal features, and validated
+stability labels to predict force or chatter behaviour with fewer experiments.
+Before that is possible, the parameter definitions, sensor units, tool and
+machine identities, and wear information must be established.
+
+### Paper-informed notebook analysis
+
+The final section of `data_visualization.ipynb` documents this comparison and
+creates an audit table. It also reports these directly observed values:
+
+- 264 base NPZ measurements were parsed successfully.
+- Feed levels are `0.05`, `0.075`, and `0.10`.
+- Spindle speeds are `4,016`, `8,630`, `12,595`, `15,614`, and `18,000 rpm`.
+- `Ae` levels are `1`, `2`, and `3`; `Wz` values range from `21` to `30`.
+- Rotation frequencies range from approximately `66.93` to `300 Hz`.
+- The modal example has a 100 kHz sample rate.
+- The rough modal response-to-hammer spectrum has strong candidate bands near
+    `19.8-20.0 kHz` and `48.9-49.2 kHz`.
+
+The last two frequency bands are not confirmed natural frequencies. The
+calculation uses the ratio of acceleration-spectrum amplitude to
+hammer-spectrum amplitude, but a proper FRF requires calibrated sensors,
+consistent impact windows, known units, and appropriate modal-analysis
+processing. Similarly, the current force plots show load patterns but do not
+by themselves prove stable or unstable milling.
