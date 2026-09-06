@@ -320,3 +320,320 @@ hammer-spectrum amplitude, but a proper FRF requires calibrated sensors,
 consistent impact windows, known units, and appropriate modal-analysis
 processing. Similarly, the current force plots show load patterns but do not
 by themselves prove stable or unstable milling.
+
+## Questions and Answers
+
+This section records the main questions asked while exploring the project.
+
+### What data is in the project?
+
+The project contains milling-force measurements, KuK TDMS recordings, modal
+impact tests, filtered NPZ files, and supporting information. The main signals
+are time, three force components, displacement or deflection, acceleration,
+and hammer-related signals.
+
+### What do `Versuchsreihe`, `Bilder`, `KuK`, `Messungen`, `Kraftmod`,
+`KraftueberKraft`, and `Drehzahl` mean?
+
+`Versuchsreihe` means experiment series, `Bilder` means images, and `Messungen`
+means measurements. `Kraftmod` likely refers to force-model data.
+`KraftueberKraft` means force-over-force and appears related to force
+comparison or calibration. `Drehzahl` means spindle rotational speed in rpm.
+The exact meaning of `KuK` is not documented in the current files.
+
+### What do the measurement filename values mean?
+
+In a name such as
+`Kraftmod_fz0,05_Drehzahl12595_Ae1_Wz26_V1`, `fz` is the feed per tooth,
+`Drehzahl` is spindle speed, `Ae` and `Wz` are experiment or tool grouping
+parameters, and `V1` identifies a repetition or version. The exact physical
+definitions of `Ae` and `Wz` still need confirmation.
+
+### What visualizations were added?
+
+The notebook now shows signal summaries, time-series plots, moving averages,
+resultant force, histograms, correlations, comparisons by feed and spindle
+speed, KuK channels, modal impact responses, FFT spectra, and a rough
+response-to-hammer spectrum. It also audits the experimental parameter
+coverage and maps project variables to the attached milling-stability paper.
+
+### What is the physics behind the data?
+
+Rotating teeth remove material and generate changing cutting forces. Feed per
+tooth affects chip thickness and usually increases force. Force can produce
+tool and workpiece deflection, while periodic cutting forces can excite
+structural vibration. Modal tests measure the structure's response to an
+impact and help identify candidate resonant frequencies.
+
+### Why is the attached milling-stability paper relevant?
+
+The paper studies stable and unstable milling, chatter, tool wear, machine
+dynamics, frequency-response information, and transfer learning between
+machines. This project contains related building blocks: spindle speed, feed,
+force, displacement, acceleration, and modal data. However, explicit wear
+labels, machine identifiers, validated stable/chatter labels, and calibrated
+frequency-response functions have not yet been identified here.
+
+### What are the roles of `Acc_Sensor`, `Eddy1`, `Eddy2`, `Fx`, `Fy`, `Fz`,
+and `HammerKraftueKraft`?
+
+- `Acc_Sensor` measures acceleration or vibration.
+- `Eddy1` and `Eddy2` are non-contact displacement or deflection sensor
+    channels.
+- `Fx`, `Fy`, and `Fz` are force components in three directions.
+- `HammerKraftueKraft` is probably a hammer-force or force-comparison signal
+    used for calibration or mechanical characterization.
+
+Together, the channels describe applied load, structural movement, and
+vibration response. Their exact units, directions, and calibration must be
+confirmed from the experimental setup documentation.
+
+### What is still needed to understand the experiment completely?
+
+The most useful missing information is the sensor calibration, channel units
+and directions, tool tooth count, definitions of `Ae` and `Wz`, machine and
+tool identifiers, tool-wear measurements, cutting-depth definitions, and a
+validated method for labeling stable cutting versus chatter.
+
+## Experimental Design from the Setup Notes
+
+The following details come from the experimental planning notes for the
+Schaftfräser (end-mill) tests. They provide the physical meaning of several
+filename parameters that were previously uncertain.
+
+### Tools 26-30: helix-angle variation
+
+These are repeat tests with analogous end mills. Tools 26-30 vary the helix
+angle (`Drallwinkel`). The planned parameter levels are:
+
+| Tool | Spindle speed (1/min) | Feed per tooth `fz` (mm) | Radial engagement `ae` (mm) |
+| --- | ---: | ---: | ---: |
+| 26 | 4,016 | 0.05 | 1 |
+| 27 | 8,630 | 0.075 | 2 |
+| 28 | 12,595 | 0.10 | 3 |
+| 29 | 15,614 | varies by test | varies by test |
+| 30 | 18,000 | varies by test | varies by test |
+
+The full factorial plan is `5 * 5 * 3 * 3 = 225` experiments. The notes
+specify an overhang length of `32.5 mm`, radial engagement from `1` to `4 mm`
+measured from the lower tool end, axial depth of cut `ap = 3 mm`, and 7075
+aluminium as the workpiece material.
+
+### Tools 21-25: rake-angle variation
+
+Tools 21-25 vary the rake angle (`Spanwinkel`) while the helix angle is held
+constant at `13.7 degrees`. The planned parameter combinations include:
+
+| Tool | Spindle speed (1/min) | Feed per tooth `fz` (mm) |
+| --- | ---: | ---: |
+| 21 | 15,614 | 0.05 |
+| 22 | 8,630 | 0.075 |
+| 23 | varies by test | 0.10 |
+| 24 | varies by test | varies by test |
+| 25 | varies by test | varies by test |
+
+The notes specify `5 * 3 * 2 = 30` experiments. Other conditions follow the
+first experimental series, except that `ae` is fixed at `3 mm`.
+
+### Eddy-position validation tests
+
+Additional tests use tool 29 with changed Eddy-sensor positions to validate the
+tool bending line (the deflection shape along the tool):
+
+| Tool | Spindle speed (1/min) | Feed per tooth `fz` (mm) | `ae` (mm) |
+| --- | ---: | ---: | ---: |
+| 29 | 8,630 | 0.05 | 1 |
+| 29 | 15,614 | 0.10 | 3 |
+
+The notes report 8 validation experiments in total. In these tests the Eddy
+measurement height is `10 mm` from the clamping point, corresponding to
+`22.5 mm` from the lower reference shown in the setup notes. In the main tests,
+the Eddy measurement height is `6.5 mm` from the clamping point, corresponding
+to `26 mm` in the stated reference system.
+
+`Eddy2` is transverse to the feed direction and `Eddy1` is parallel to the
+feed direction. This orientation is important when interpreting `dx` and
+`dy`-type deflection signals.
+
+### Tool geometry
+
+| Tools | Rake angle (degrees) | Clearance angle (degrees) | Helix angle (degrees) |
+| --- | ---: | ---: | ---: |
+| 21 | 8.8 | 11.6 | 13.7 |
+| 22 | 10.2 | 12.7 | 13.7 |
+| 23 | 11.6 | 11.6 | 13.7 |
+| 24 | 13.0 | 11.6 | 13.7 |
+| 25 | 14.4 | 11.6 | 13.7 |
+| 26 | 9.6 | 13.1 | 9.0 |
+| 27 | 9.6 | 13.1 | 12.5 |
+| 28 | 9.6 | 13.1 | 15.9 |
+| 29 | 9.6 | 13.1 | 19.3 |
+| 30 | 9.6 | 13.1 | 22.7 |
+
+The notes describe the tools as having two cutting edges and `r = 3.94`;
+the exact meaning and unit of `r` should be confirmed from the tool drawing.
+Tools 16-20 for aluminium and tools 1-14 for 42CrMo4 were not used because
+their cutting-edge rounding was considered too large for the intended
+simulation.
+
+### Sensor and dynamic measurements
+
+The Eddy sensors were initially linearized. The linearization error was
+recorded in `Linearisierung Eddys.xlsx`, and ISF Eddy sensors were used. An
+acceleration sensor was used for frequency-response determination. These
+details connect the cutting-force measurements to the modal and vibration
+analysis described earlier in this README.
+
+### What is the role of feed per tooth, spindle speed, `Ae`, `Wz`, and force?
+
+![alt text](image.png)
+![alt text](image-1.png)
+
+- **Feed per tooth (`fz` in a filename):** the distance advanced for each
+    cutting tooth. A larger feed usually creates a thicker chip and therefore
+    requires more cutting force. In this dataset, the grouped results generally
+    show higher mean and peak force at larger feed values.
+- **Spindle speed (`Drehzahl`):** the rotational speed of the tool in rpm. It
+    determines how often the teeth engage with the workpiece and therefore the
+    frequency of the periodic cutting excitation. Speed also affects cutting
+    time, dynamic behaviour, and possible resonance, so force does not have to
+    increase monotonically with speed.
+- **`Ae`:** a grouping parameter in the filenames. In milling literature,
+    `ae` commonly means radial depth of cut or radial engagement. The paper uses
+    this meaning, but the exact meaning of `Ae` in this project still needs to
+    be confirmed. Changing engagement changes the tool-workpiece contact and
+    the amount of material removed, which can change force.
+- **`Wz`:** another grouping parameter for tool or experiment conditions. Its
+    exact physical meaning is not documented in the current project. It may
+    identify a tool geometry, tool state, or workpiece condition, so comparisons
+    should currently be described as differences between `Wz` groups rather
+    than assigned a specific physical interpretation.
+- **Force (`Fx`, `Fy`, `Fz`):** the measured load in three coordinate
+    directions. The resultant force is estimated by
+    `sqrt(Fx^2 + Fy^2 + Fz^2)`. Force is the response variable that shows how
+    strongly the cutting process loads the tool, workpiece, and machine.
+
+There are two different uses of the letters `fz`/`Fz`: lowercase `fz` in a
+filename means feed per tooth, while uppercase `Fz` is the force component in
+the Z direction. They are different physical quantities.
+
+### Why are these questions recorded here?
+
+The questions document the learning path through the project. Keeping them in
+the README makes the notebook easier to use for new analysis and preserves the
+assumptions and open uncertainties that should be checked before drawing
+engineering conclusions.
+
+## Milling Data versus Text Classification
+
+Text classification and milling analysis can both use supervised learning, but
+their inputs and targets are different.
+
+| Text classification | Milling-data analysis |
+| --- | --- |
+| Input is a sequence of words or tokens. | Input is a time-ordered sequence of sensor samples. |
+| Features can be word counts, embeddings, or token patterns. | Features can be force RMS, peaks, deflection, vibration energy, and frequencies. |
+| A document often has one category label. | A cutting run can contain stable and unstable time windows. |
+| Word order represents language context. | Sample order represents physical dynamics. |
+| The model learns language-to-category relationships. | The model learns relationships between process conditions, signals, and physical outcomes. |
+
+For this project, one complete measurement should not normally become one very
+large training row. A better approach is to divide each signal into short
+windows, calculate physical features for each window, and assign a label such
+as `stable` or `chatter` only when that label is supported by observations or a
+validated detection method.
+
+### How training would work
+
+1. Choose the prediction target: a stable/chatter window, a complete-run
+    category, a force value, or a stability limit.
+2. Extract features from force, acceleration, and displacement signals.
+3. Add labels from expert inspection, experiment notes, or a validated
+    signal-processing rule.
+4. Split data by complete experiment, tool, or cutting run. Randomly splitting
+    neighboring windows can leak nearly identical samples into training and
+    testing.
+5. Train a model such as logistic regression, random forest, or gradient
+    boosting.
+6. Evaluate with precision, recall, F1 score, and a confusion matrix. Accuracy
+    alone can be misleading when stable cutting is much more common than
+    chatter.
+
+The notebook now extracts window-level features including mean, standard
+deviation, RMS, peak-to-peak value, crest factor, and dominant frequency.
+
+### How to estimate milling stability from this data
+
+Stability is not simply the same as low force. A practical first workflow is:
+
+1. Identify the actual cutting interval using force, Eddy, or spindle signals.
+2. Divide the cutting signal into time windows.
+3. Calculate vibration and force features for each window.
+4. Inspect acceleration or force spectra for persistent non-cutting-frequency
+    peaks and increasing vibration energy, which can indicate chatter.
+5. Compare the signal pattern with machining observations, surface quality, or
+    an expert stable/chatter label.
+6. Train and validate a classifier only after the labels are trustworthy.
+
+The current notebook includes a non-supervised screening indicator that flags
+the highest-variability force windows. This is not a final stability label:
+high variability can also result from tooth entry, tool geometry, transients,
+or sensor noise. A stronger method would use calibrated acceleration data,
+known tooth-passing frequency, selected vibration bands, and validation against
+the paper's type of chatter or stability assessment.
+
+The attached paper goes further by predicting stability limits using spindle
+speed, radial engagement, wear state, and machine dynamics. This project has
+some related variables, but explicit wear labels, machine identifiers, and
+validated stable/chatter labels are still needed before reproducing that
+analysis.
+
+Here's the physical picture behind each part of the dataset.
+
+## The process: milling
+
+Milling is subtractive machining — a rotating multi-tooth cutter (end mill) removes material from a workpiece as each tooth periodically bites in and out. Two things matter for the whole dataset:
+
+- **Feed per tooth (`fz`)**: how far the workpiece advances during the time one tooth is cutting. Larger `fz` → thicker chip → higher cutting force. In this data `fz` ranges 0.05–0.1 mm.
+- **Spindle speed (`Drehzahl`, rpm)**: how fast the tool rotates. Combined with tooth count, this sets how *often* impacts happen per second — the **tooth-passing frequency** `f_tooth = (rpm/60) × number_of_teeth`. This is the fundamental excitation frequency driving vibration in the whole system, which is why the notebook computes `rotation_frequency_hz = rpm/60` and flags that it can't finish the calculation without a confirmed tooth count.
+- **Radial engagement (`Ae`)**: how much of the tool's diameter is actually cutting into the material sideways (as opposed to axial depth `ap`, fixed here at 3mm). Larger `Ae` → more teeth engaged at once → higher average force but potentially smoother (less impulsive) cutting.
+
+Each tooth strike is essentially a small, repeating impact — a periodic forcing function applied to the tool/spindle/workpiece structure.
+
+## Cutting forces (`Fx, Fy, Fz` / `fx, fy, fz`)
+
+A piezoelectric or strain-gauge dynamometer under the workpiece measures the reaction force in three orthogonal directions as the tool cuts. Physically:
+- **Fz** (in the KuK data, values up to ~0.8-0.9) is typically along the tool axis — related to chip formation pressure pushing the tool up/down.
+- **Fx, Fy** are the in-plane components, rotating in direction as the tool spins (each tooth pushes in a slightly different direction as it revolves).
+- The **resultant force magnitude** `sqrt(fx²+fy²+fz²)` collapses these into one number representing total instantaneous cutting resistance — useful because a rise in *any* direction indicates more material resistance (tool wear, chip thickening, or instability) without needing to interpret direction.
+
+These signals oscillate at the tooth-passing frequency (and its harmonics) during **stable** cutting — a clean, periodic waveform. When **chatter** (self-excited vibration) sets in, the force signal develops large, quasi-periodic oscillations at frequencies *not* tied to tooth passing — instead tied to a structural resonance of the tool/spindle system. This is the physical reason the notebook's chatter-screening step (cell 44) looks at **force standard deviation**: chatter inflates variance because the force amplitude grows and becomes irregular, rather than staying at a steady per-tooth-impact level.
+
+## Deflection (`dx, dy`) — eddy-current sensors
+
+`Eddy1, Eddy2` (in KuK) and `dx, dy` (in Messungen) come from **eddy-current displacement probes**: a sensor induces eddy currents in a nearby conductive target (the tool shank or spindle), and the impedance change reveals how close the target is — i.e., it measures the tool's **physical deflection/displacement** (in µm typically) without contact. This is the mechanical response counterpart to force: force is the cause, deflection is the resulting bending/vibration of the tool. If deflection amplitude grows disproportionately to force, that's another chatter signature — the structure is amplifying a small input into large motion, which is exactly a resonance phenomenon.
+
+## Accelerometer (`Acc_Sensor`, `acc`)
+
+Measures vibration acceleration directly on the tool holder/spindle housing. Combined with force, acceleration lets you distinguish "the cut is just heavier" (force up, acceleration flat) from "the structure is vibrating" (acceleration up, possibly with force following at a resonant lag).
+
+## Modal testing (`Impulshammer`/`hammer`, response `acc`)
+
+This is a *separate physical experiment* from cutting — no material is being removed. An instrumented hammer delivers a sharp, broadband impulse to the tool (in time, this looks like a spike — literally a short, near-instantaneous force pulse containing energy across many frequencies simultaneously, because a very short time-domain pulse ↔ wide frequency content by the uncertainty relation between time and frequency domains). The accelerometer records how the structure "rings" afterward — the decaying oscillation is the tool/spindle's natural vibration response.
+
+Taking the **FFT** of both signals gives:
+
+**Frequency Response Function**: `H(f) = Acceleration(f) / Hammer_force(f)`
+
+This is the physical transfer function of the mechanical structure — literally "how much does the structure move, per unit of force applied, at each frequency." Peaks in `|H(f)|` are the tool/spindle's **natural (resonant) frequencies** — where a small input force produces a disproportionately large vibrational response. The notebook found a peak around 420 Hz in the force-feature table's "dominant_frequency_hz" column, and separately extracts modal peaks via FFT of the hammer test.
+
+## Why modal data matters for milling stability (the physics link)
+
+This is the actual physical mechanism behind **chatter**, called **regenerative chatter**:
+
+1. The tool cuts, leaving a wavy surface behind due to any small vibration.
+2. One rotation later, the same tooth re-cuts over that wavy surface — so the chip thickness now varies with the phase between the current vibration and the surface left by the previous pass.
+3. If spindle speed and structural resonance align badly, this creates a **positive feedback loop**: small vibration → wavy surface → varying chip thickness → varying force → *more* vibration at the resonant frequency → runaway oscillation (chatter).
+4. If timing works out favorably (right spindle speed relative to the resonant frequency), the regenerative effect can cancel out — this is why **stability lobes** exist: certain spindle speeds are stable even at large depths of cut, and this is the entire subject of the "milling-stability paper" the notebook references.
+
+This is precisely why the notebook checks whether **tooth-passing frequency** (from spindle speed) falls near a **modal resonance peak** (from the hammer test FFT) — that overlap is the physical precondition for chatter to occur. The dataset has the ingredients (force, deflection, acceleration, modal FRF, spindle speed) to eventually test that relationship, but as the notebook itself flags, it's still missing a validated ground-truth "this cut was stable / this cut chattered" label to turn the physics into a supervised classifier.
