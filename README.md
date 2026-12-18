@@ -335,8 +335,7 @@ All deep models share the same training loop, so the comparison stays fair:
 
 ![Real data: validation NRMSE for all models](images/real_val_curves_all.png)
 
-<details>
-<summary><b> Click to see measured vs predicted for every model</b></summary>
+### Measured vs predicted for every model
 
 | FIR | TCN |
 |---|---|
@@ -350,11 +349,8 @@ All deep models share the same training loop, so the comparison stays fair:
 |---|---|
 | ![SSM measured vs predicted](images/measured_vs_predicted/ssm.png) | |
 
-</details>
-
 <details>
-<summary><b> Training loss and validation curves per model</b></summary>
-
+<summary><b>Training loss and validation curves per model</b></summary>
 
 ![TCN training curves](images/training_vs_validation/tcn.png)
 ![LSTM training curves](images/training_vs_validation/lstm.png)
