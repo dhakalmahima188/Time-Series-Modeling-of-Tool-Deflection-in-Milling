@@ -1,6 +1,5 @@
 # Can a Neural Network Feel a Milling Tool Bend?
-
-### This blog is about predicting tool deflection from cutting forces, comparing from a simple FIR filter to Transformers and State-Space Models
+This blog is about predicting tool deflection from cutting forces, comparing from a simple FIR filter,Convolution networks to Transformers and State-Space Models
 
 ![Hero image](images/hero.png)
 
@@ -10,44 +9,47 @@
 
 ## Table of Contents
 
-- [Why I'm doing this](#why-im-doing-this)
-- [The problem in one picture](#the-problem-in-one-picture)
-- [The data](#the-data)
-  - [1. Simulated data (`simulation/simulated_data/`)](#1-simulated-data-simulationsimulated_data)
-  - [2. Real measurements (`Neue Versuchsreihe/Messungen/`)](#2-real-measurements-neue-versuchsreihemessungen)
-- [How I set things up](#how-i-set-things-up)
-- [Chapter 1: The simulation sandbox (v2 notebook)](#chapter-1-the-simulation-sandbox-v2-notebook)
-  - [Step 1: Does history even matter?](#step-1-does-history-even-matter)
-  - [Step 2: How much history is good history?](#step-2-how-much-history-is-good-history)
-  - [Step 3: Deep models on simulation](#step-3-deep-models-on-simulation)
-- [Chapter 2: Real measurements, where things get honest (v3 notebook)](#chapter-2-real-measurements-where-things-get-honest-v3-notebook)
-  - [Static vs FIR on real data](#static-vs-fir-on-real-data)
-  - [How much history on real data?](#how-much-history-on-real-data)
-  - [Looking inside the filter: it's an impulse response](#looking-inside-the-filter-its-an-impulse-response)
-  - [Sanity check: is it really the history, or just more parameters?](#sanity-check-is-it-really-the-history-or-just-more-parameters)
-  - [What's left over?](#whats-left-over)
-- [Chapter 3: Bringing in deep learning](#chapter-3-bringing-in-deep-learning)
-  - [The contenders](#the-contenders)
-  - [Results on real data (test set)](#results-on-real-data-test-set)
-  - [Reading between the numbers](#reading-between-the-numbers)
-- [Chapter 4: The hybrid, physics first and neural network second](#chapter-4-the-hybrid-physics-first-and-neural-network-second)
-  - [Result](#result)
-  - [How non-linear is this problem?](#how-non-linear-is-this-problem)
-- [Chapter 5: Tuning the TCN with Optuna](#chapter-5-tuning-the-tcn-with-optuna)
-  - [Retraining the tuned TCN with 3 seeds](#retraining-the-tuned-tcn-with-3-seeds)
-- [Chapter 6: Sim-to-Real, the experiment that humbled me](#chapter-6-sim-to-real-the-experiment-that-humbled-me)
-  - [What happened?](#what-happened)
-- [The big comparison table](#the-big-comparison-table)
-- [What I learned](#what-i-learned)
-  - [About the physics](#about-the-physics)
-  - [About modelling](#about-modelling)
-  - [About doing ML on time series](#about-doing-ml-on-time-series)
-- [Open questions and what's next](#open-questions-and-whats-next)
-- [Repository structure and how to run](#repository-structure-and-how-to-run)
-  - [Requirements](#requirements)
-  - [Running](#running)
-- [Known quirks and honest caveats](#known-quirks-and-honest-caveats)
-- [References](#references)
+- [Can a Neural Network Feel a Milling Tool Bend?](#can-a-neural-network-feel-a-milling-tool-bend)
+      - [This blog is about predicting tool deflection from cutting forces, comparing from a simple FIR filter to Transformers and State-Space Models](#this-blog-is-about-predicting-tool-deflection-from-cutting-forces-comparing-from-a-simple-fir-filter-to-transformers-and-state-space-models)
+  - [Table of Contents](#table-of-contents)
+  - [Why I'm doing this](#why-im-doing-this)
+  - [The problem in one picture](#the-problem-in-one-picture)
+  - [The data](#the-data)
+    - [1. Simulated data (`simulation/simulated_data/`)](#1-simulated-data-simulationsimulated_data)
+    - [2. Real measurements (`Neue Versuchsreihe/Messungen/`)](#2-real-measurements-neue-versuchsreihemessungen)
+  - [How I set things up](#how-i-set-things-up)
+  - [Chapter 1: The simulation sandbox (v2 notebook)](#chapter-1-the-simulation-sandbox-v2-notebook)
+    - [Step 1: Does history even matter?](#step-1-does-history-even-matter)
+    - [Step 2: How much history is good history?](#step-2-how-much-history-is-good-history)
+    - [Step 3: Deep models on simulation](#step-3-deep-models-on-simulation)
+  - [Chapter 2: Real measurements, where things get honest (v3 notebook)](#chapter-2-real-measurements-where-things-get-honest-v3-notebook)
+    - [Static vs FIR on real data](#static-vs-fir-on-real-data)
+    - [How much history on real data?](#how-much-history-on-real-data)
+    - [Looking inside the filter: it's an impulse response](#looking-inside-the-filter-its-an-impulse-response)
+    - [Sanity check: is it really the history, or just more parameters?](#sanity-check-is-it-really-the-history-or-just-more-parameters)
+    - [What's left over?](#whats-left-over)
+  - [Chapter 3: Bringing in deep learning](#chapter-3-bringing-in-deep-learning)
+    - [The contenders](#the-contenders)
+    - [Results on real data (test set)](#results-on-real-data-test-set)
+    - [Reading between the numbers](#reading-between-the-numbers)
+  - [Chapter 4: The hybrid, physics first and neural network second](#chapter-4-the-hybrid-physics-first-and-neural-network-second)
+    - [Result](#result)
+    - [How non-linear is this problem?](#how-non-linear-is-this-problem)
+  - [Chapter 5: Tuning the TCN with Optuna](#chapter-5-tuning-the-tcn-with-optuna)
+    - [Retraining the tuned TCN with 3 seeds](#retraining-the-tuned-tcn-with-3-seeds)
+  - [Chapter 6: Sim-to-Real, the experiment that humbled me](#chapter-6-sim-to-real-the-experiment-that-humbled-me)
+    - [What happened?](#what-happened)
+  - [The big comparison table](#the-big-comparison-table)
+  - [What I learned](#what-i-learned)
+    - [About the physics](#about-the-physics)
+    - [About modelling](#about-modelling)
+    - [About doing ML on time series](#about-doing-ml-on-time-series)
+  - [Open questions and what's next](#open-questions-and-whats-next)
+  - [Repository structure and how to run](#repository-structure-and-how-to-run)
+    - [Requirements](#requirements)
+    - [Running](#running)
+  - [Known quirks and honest caveats](#known-quirks-and-honest-caveats)
+  - [References](#references)
 
 ---
 
@@ -303,19 +305,23 @@ All deep models share the same training loop, so the comparison stays fair:
 
 ### The contenders
 
-** FIR (PyTorch version)** is the same idea as the ridge filter: a single causal `Conv1d` with a 300-tap kernel, trained by gradient descent. It has 1,200 parameters and is the honest baseline.
+**FIR (PyTorch version)** is the same idea as the ridge filter: a single causal `Conv1d` with a 300-tap kernel, trained by gradient descent. It has 1,200 parameters and is the honest baseline.
 
-** TCN (Temporal Convolutional Network)** stacks causal, *dilated* convolutions (dilations 1, 2, 4, 8, …) with residual connections. Each block doubles how far back the model can see, so 6 blocks with kernel 3 give a receptive field of **253 samples ≈ 2.5 ms**. That is close to the 3 ms the FIR analysis told me I need. Unlike an RNN, it processes all time steps in parallel.
-
-** LSTM** reads the force signal one step at a time and carries a hidden state forward. It's the classic choice for sequences, but it can't be parallelised over time, so it's slow.
-
-** Patch Causal Transformer** groups the signal into patches of 16 samples, embeds each patch as a token, and lets a causally-masked Transformer attend to *previous* patches. A small local causal convolution handles detail inside the current patch. The two paths are summed.
-
-** S4D (Diagonal State-Space Model)** is the one closest to physics. Instead of learning 300 independent filter weights, it learns a compact set of **complex eigenvalues**. The real part means *decay* (damping) and the imaginary part means *oscillation frequency*. From those it *generates* a long convolution kernel, applied efficiently via FFT. Each mode is literally a damped vibration, which is why it's so appealing for this problem.
-
+**TCN (Temporal Convolutional Network)** stacks causal, *dilated* convolutions (dilations 1, 2, 4, 8, …) with residual connections. Each block doubles how far back the model can see, so 6 blocks with kernel 3 give a receptive field of **253 samples ≈ 2.5 ms**. That is close to the 3 ms the FIR analysis told me I need. Unlike an RNN, it processes all time steps in parallel.
 ![TCN dilated causal convolutions](images/arch_tcn.png)
-![S4D state-space idea](images/arch_s4d.png)
+
+**LSTM** reads the force signal one step at a time and carries a hidden state forward. It's the classic choice for sequences, but it can't be parallelised over time, so it's slow.
+![Patch Causal Transformer](images/arch_lstm.png)
+
+
+**Patch Causal Transformer** groups the signal into patches of 16 samples, embeds each patch as a token, and lets a causally-masked Transformer attend to *previous* patches. A small local causal convolution handles detail inside the current patch. The two paths are summed.
 ![Patch Causal Transformer](images/arch_patch_transformer.png)
+
+
+**S4D (Diagonal State-Space Model)** is the one closest to physics. Instead of learning 300 independent filter weights, it learns a compact set of **complex eigenvalues**. The real part means *decay* (damping) and the imaginary part means *oscillation frequency*. From those it *generates* a long convolution kernel, applied efficiently via FFT. Each mode is literally a damped vibration, which is why it's so appealing for this problem.
+
+![S4D state-space idea](images/arch_s4d.png)
+
 
 ### Results on real data (test set)
 
@@ -334,26 +340,26 @@ All deep models share the same training loop, so the comparison stays fair:
 
 | FIR | TCN |
 |---|---|
-| ![FIR measured vs predicted](images/real_pred_fir.png) | ![TCN measured vs predicted](images/real_pred_tcn.png) |
+| ![FIR measured vs predicted](images/measured_vs_predicted/fir.png) | ![TCN measured vs predicted](images/measured_vs_predicted/tcn.png) |
 
 | LSTM | Transformer |
 |---|---|
-| ![LSTM measured vs predicted](images/real_pred_lstm.png) | ![Transformer measured vs predicted](images/real_pred_transformer.png) |
+| ![LSTM measured vs predicted](images/measured_vs_predicted/lstm.png) | ![Transformer measured vs predicted](images/measured_vs_predicted/transformer.png) |
 
 | S4D-SSM | |
 |---|---|
-| ![SSM measured vs predicted](images/real_pred_ssm.png) | |
+| ![SSM measured vs predicted](images/measured_vs_predicted/ssm.png) | |
 
 </details>
 
 <details>
 <summary><b> Training loss and validation curves per model</b></summary>
 
-![FIR training curves](images/train_curve_fir.png)
-![TCN training curves](images/train_curve_tcn.png)
-![LSTM training curves](images/train_curve_lstm.png)
-![Transformer training curves](images/train_curve_transformer.png)
-![SSM training curves](images/train_curve_ssm.png)
+
+![TCN training curves](images/training_vs_validation/tcn.png)
+![LSTM training curves](images/training_vs_validation/lstm.png)
+![Transformer training curves](images/training_vs_validation/transformer.png)
+![SSM training curves](images/training_vs_validation/ssm.png)
 
 </details>
 
