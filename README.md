@@ -594,5 +594,5 @@ Developed with Python 3.14 and PyTorch 2.14 on Apple Silicon (MPS). CUDA and CPU
 ---
 
 <p align="center">
-  <i>If you work on machining dynamics, time-series modelling or sim-to-real, let's continue the discussion in an issue.</i>
+  <i>Thanks for reading ! If you work on machining dynamics, time-series modelling or sim-to-real, let's continue the discussion here in the issue. </i>
 </p>
