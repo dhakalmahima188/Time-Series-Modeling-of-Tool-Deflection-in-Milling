@@ -213,6 +213,12 @@ Everything is near-perfect. On a clean, linear simulated system, **the architect
 
 ![Simulation: validation curves for all models](images/sim_val_curves_all.png)
 
+### Simulation: measured vs predicted for each model
+
+| FIR | TCN | SSM |
+|---|---|---|
+| ![FIR simulation measured vs predicted](images/sim/fir.png) | ![TCN simulation measured vs predicted](images/sim/tcn.png) | ![SSM simulation measured vs predicted](images/sim/ssm.png) |
+
 ---
 
 ## Chapter 2: Real measurements, where things get honest (v3 notebook)
