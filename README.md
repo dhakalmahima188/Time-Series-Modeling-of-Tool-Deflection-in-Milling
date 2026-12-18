@@ -2,16 +2,15 @@
 
 This blog is about predicting tool deflection from cutting forces, comparing from a simple FIR filter,Convolution networks to Transformers and State-Space Models
 
-> **TL;DR:**  Tool deflection in milling is **not** a static reaction to force. It's a *dynamic* echo of the last few milliseconds of cutting. Once we give a model about **3 ms of force history**, a plain linear FIR filter with **1,200 parameters** already gets us to **R² ≈ 0.96** on real measurements. Bigger deep-learning models squeeze out a bit more. The best result came from a **hybrid: a linear FIR backbone plus a small TCN that only learns what the FIR misses** (test R² **0.978 / 0.980** for dx / dy). And training on simulated data first didn't help on real data. It actually hurt.
+> **Abstract:** Milling-tool deflection is a dynamic response to cutting forces, shaped by the machine–tool system and its recent operating history. This project investigates causal models for estimating deflection from measured force signals, comparing linear filters and sequence-learning architectures across simulated and experimental data. The experiments examine the role of temporal context, model structure, and simulation-to-experiment transfer, highlighting the importance of representing system dynamics and validating models under realistic conditions.
 
-<p align="center"><img src="images/hero.png" alt="Hero image" width="720"></p>
+<p align="center"><img src="./images/hero.png" align="center" alt="Hero image" width="720"></p>
 ---
 
 
 ## Contents
 
-- [Can a Neural Network Feel a Milling Tool Bend?](#can-a-neural-network-feel-a-milling-tool-bend)
-  - [](#)
+- [Can a Neural Network Feel a Milling Tool Bend?](#can-a-neural-network-feel-a-milling-tool-bend)  - [](#)
   - [Contents](#contents)
   - [Project overview](#project-overview)
   - [Problem definition](#problem-definition)
@@ -86,7 +85,7 @@ Two more details that turned out to matter:
 - **Both** Fx and Fy influence **both** dx and dy (cross-coupling). That gives a 2×2 MIMO system, not two independent channels.
 - The model must be **causal**. To predict deflection at time *t*, it may only use forces at or before *t*. No peeking into the future.
 
-<p align="center"><img src="images/concept_force_to_deflection.png" alt="Concept: force history to deflection" width="720"></p>
+<p align="center"><img src="./images/concept_force_to_deflection.png" align="center" alt="Concept: force history to deflection" width="720"></p>
 
 ---
 
@@ -149,9 +148,9 @@ Time-series ML can look deceptively good because of data leakage, so I took step
 - **RMSE**: in physical units
 - **NRMSE** = RMSE / std(target): a scale-free error, so 0.15 means "error is 15% of the signal's typical swing"
 
-<p align="center"><img src="images/data_split_real.png" alt="Train / validation / test split on the force magnitude" width="720"></p>
+<p align="center"><img src="./images/data_split_real.png" align="center" alt="Train / validation / test split on the force magnitude" width="720"></p>
 
-<p align="center"><img src="images/force_zoom_10ms.png" alt="Zoom into 10 ms of cutting force" width="720"></p>
+<p align="center"><img src="./images/force_zoom_10ms.png" align="center" alt="Zoom into 10 ms of cutting force" width="720"></p>
 
 ---
 
@@ -176,7 +175,7 @@ Adding history took the error to practically zero. That gave us two useful takea
 1. History matters a lot.
 2. The **simulation is essentially a linear time-invariant system**. A linear filter fits it perfectly. Keep that in mind, because it comes back in Chapter 6.
 
-![Simulation: FIR prediction vs truth](images/sim_fir_true_vs_pred.png)
+<p align="center"><img src="./images/sim_fir_true_vs_pred.png" align="center" alt="Simulation: FIR prediction vs truth" width="720"></p>
 
 ### History-window selection
 
@@ -194,7 +193,7 @@ I swept the window length and scored on validation:
 
 There's a clear knee at **3 ms**. Beyond that, extra history just adds parameters without adding information.
 
-<p align="center"><img src="images/sim_window_sweep.png" alt="Simulation: NRMSE vs history window" width="720"></p>
+<p align="center"><img src="./images/sim_window_sweep.png" align="center" alt="Simulation: NRMSE vs history window" width="720"></p>
 
 ### Sequence-model comparison
 
@@ -208,13 +207,18 @@ I also trained FIR (via gradient descent this time), TCN and S4D-SSM in PyTorch:
 
 Everything is near-perfect. On a clean, linear simulated system, **the architecture barely matters**. Simulation was a good unit test for the pipeline, but a poor benchmark for comparing models.
 
-<p align="center"><img src="images/sim_val_curves_all.png" alt="Simulation: validation curves for all models" width="720"></p>
+<p align="center"><img src="./images/sim_val_curves_all.png" align="center" alt="Simulation: validation curves for all models" width="720"></p>
 
 ### Predicted and measured simulation results
 
-| FIR | TCN | SSM |
-|---|---|---|
-| ![FIR simulation measured vs predicted](images/sim/fir.png) | ![TCN simulation measured vs predicted](images/sim/tcn.png) | ![SSM simulation measured vs predicted](images/sim/ssm.png) |
+<table align="center">
+  <tr><th>FIR</th><th>TCN</th><th>SSM</th></tr>
+  <tr>
+    <td align="center"><img src="./images/sim/fir.png" align="center" alt="FIR simulation measured vs predicted" width="320"></td>
+    <td align="center"><img src="./images/sim/tcn.png" align="center" alt="TCN simulation measured vs predicted" width="320"></td>
+    <td align="center"><img src="./images/sim/ssm.png" align="center" alt="SSM simulation measured vs predicted" width="320"></td>
+  </tr>
+</table>
 
 ---
 
@@ -235,7 +239,7 @@ This is the most important result in the whole project, so here it is in words:
 
 The gap from 0.65 to 0.96 *is* the tool's dynamics: inertia, damping and vibration that keeps going after the force changes.
 
-![Real data: ridge FIR prediction vs measurement](images/real_fir_true_vs_pred.png)
+<p align="center"><img src="./images/real_fir_true_vs_pred.png" align="center" alt="Real data: ridge FIR prediction vs measurement" width="720"></p>
 
 ### History-window analysis
 
@@ -252,15 +256,15 @@ The gap from 0.65 to 0.96 *is* the tool's dynamics: inertia, damping and vibrati
 
 Unlike the simulation, there's no sharp cut-off. Longer windows keep helping a little. Still, **most of the gain arrives by 1 to 3 ms**. Moving from 3 ms to 8 ms means 2.7× more parameters for roughly half a percent of R², so I kept **3 ms** as the working window, about **0.63 of a spindle revolution**. That trade-off gives us a useful balance between model size and accuracy.
 
-<p align="center"><img src="images/real_window_sweep.png" alt="Real data: NRMSE vs history window" width="720"></p>
+<p align="center"><img src="./images/real_window_sweep.png" align="center" alt="Real data: NRMSE vs history window" width="720"></p>
 
 ### FIR impulse-response analysis
 
 This was the part I found most interesting. FIR weights aren't just black-box numbers. **They are the system's impulse response.** A hammer tap on the tool would produce a very similar measured response. The ridge fit pulled that "hammer tap" response straight out of normal cutting data.
 
-<!-- <p align="center"><img src="images/real_fir_kernels.png" alt="FIR kernels as impulse responses (real data)" width="720"></p> -->
+<!-- <p align="center"><img src="./images/real_fir_kernels.png" align="center" alt="FIR kernels as impulse responses (real data)" width="720"></p> -->
 
-<p align="center"><img src="images/real_fir_stem.png" alt="FIR coefficients, first 0.5 ms" width="720"></p>
+<p align="center"><img src="./images/real_fir_stem.png" align="center" alt="FIR coefficients, first 0.5 ms" width="720"></p>
 
 On the simulation, the kernels are smooth, decaying oscillations, which is exactly what a damped vibrating system should look like. The diagonal terms (Fx→dx, Fy→dy) dominate, while the cross terms are small but non-zero. On real data the kernels are noisier, but the same structure is there.
 
@@ -287,7 +291,7 @@ With the same number of inputs, the fake history gives **zero improvement**. The
 
 I looked at the autocorrelation of the FIR's test residuals. If the model captured everything, the residuals would be white noise. They aren't. There's still structure, which hints that something non-linear or longer-range is left on the table. That motivated me to try deep models.
 
-<p align="center"><img src="images/real_fir_residual_acf.png" alt="Autocorrelation of FIR residuals (real data)" width="720"></p>
+<p align="center"><img src="./images/real_fir_residual_acf.png" align="center" alt="Autocorrelation of FIR residuals (real data)" width="720"></p>
 
 ---
 
@@ -311,19 +315,19 @@ All deep models share the same training loop, so the comparison stays fair:
 **FIR (PyTorch version)** is the same idea as the ridge filter: a single causal `Conv1d` with a 300-tap kernel, trained by gradient descent. It has 1,200 parameters and is the honest baseline.
 
 **TCN (Temporal Convolutional Network)** stacks causal, *dilated* convolutions (dilations 1, 2, 4, 8, …) with residual connections. Each block doubles how far back the model can see, so 6 blocks with kernel 3 give a receptive field of **253 samples ≈ 2.5 ms**. That is close to the 3 ms suggested by the FIR analysis. Unlike an RNN, it processes all time steps in parallel.
-<p align="center"><img src="images/arch_tcn.png" alt="TCN dilated causal convolutions" width="720"></p>
+<p align="center"><img src="./images/arch_tcn.png" align="center" alt="TCN dilated causal convolutions" width="720"></p>
 
 **LSTM** reads the force signal one step at a time and carries a hidden state forward. It's the classic choice for sequences, but it can't be parallelised over time, so it's slow.
-<p align="center"><img src="images/arch_lstm.png" alt="Patch Causal Transformer" width="720"></p>
+<p align="center"><img src="./images/arch_lstm.png" align="center" alt="Patch Causal Transformer" width="720"></p>
 
 
 **Patch Causal Transformer** groups the signal into patches of 16 samples, embeds each patch as a token, and lets a causally-masked Transformer attend to *previous* patches. A small local causal convolution handles detail inside the current patch. The two paths are summed.
-<p align="center"><img src="images/arch_patch_transformer.png" alt="Patch Causal Transformer" width="720"></p>
+<p align="center"><img src="./images/arch_patch_transformer.png" align="center" alt="Patch Causal Transformer" width="720"></p>
 
 
 **S4D (Diagonal State-Space Model)** is the one closest to physics. Instead of learning 300 independent filter weights, it learns a compact set of **complex eigenvalues**. The real part means *decay* (damping) and the imaginary part means *oscillation frequency*. From those it *generates* a long convolution kernel, applied efficiently via FFT. Each mode is literally a damped vibration, which is why it's so appealing for this problem.
 
-<p align="center"><img src="images/arch_s4d.png" alt="S4D state-space idea" width="720"></p>
+<p align="center"><img src="./images/arch_s4d.png" align="center" alt="S4D state-space idea" width="720"></p>
 
 
 ### Test-set results
@@ -336,29 +340,32 @@ All deep models share the same training loop, so the comparison stays fair:
 | LSTM | 66,882 | 0.9326 | 0.9640 | 0.2596 | 0.1898 | **1,288 s** |
 | Patch Transformer | 169,826 | 0.9154 | 0.9458 | 0.2908 | 0.2329 | 142 s |
 
-<p align="center"><img src="images/real_val_curves_all.png" alt="Real data: validation NRMSE for all models" width="720"></p>
+<p align="center"><img src="./images/real_val_curves_all.png" align="center" alt="Real data: validation NRMSE for all models" width="720"></p>
 
 ### Measured and predicted signals
 
-| FIR | TCN |
-|---|---|
-| ![FIR measured vs predicted](images/measured_vs_predicted/fir.png) | ![TCN measured vs predicted](images/measured_vs_predicted/tcn.png) |
-
-| LSTM | Transformer |
-|---|---|
-| ![LSTM measured vs predicted](images/measured_vs_predicted/lstm.png) | ![Transformer measured vs predicted](images/measured_vs_predicted/transformer.png) |
-
-| S4D-SSM | |
-|---|---|
-| ![SSM measured vs predicted](images/measured_vs_predicted/ssm.png) | |
+<table align="center">
+  <tr><th>FIR</th><th>TCN</th></tr>
+  <tr>
+    <td align="center"><img src="./images/measured_vs_predicted/fir.png" align="center" alt="FIR measured vs predicted" width="420"></td>
+    <td align="center"><img src="./images/measured_vs_predicted/tcn.png" align="center" alt="TCN measured vs predicted" width="420"></td>
+  </tr>
+  <tr><th>LSTM</th><th>Transformer</th></tr>
+  <tr>
+    <td align="center"><img src="./images/measured_vs_predicted/lstm.png" align="center" alt="LSTM measured vs predicted" width="420"></td>
+    <td align="center"><img src="./images/measured_vs_predicted/transformer.png" align="center" alt="Transformer measured vs predicted" width="420"></td>
+  </tr>
+  <tr><th colspan="2">S4D-SSM</th></tr>
+  <tr><td align="center" colspan="2"><img src="./images/measured_vs_predicted/ssm.png" align="center" alt="SSM measured vs predicted" width="420"></td></tr>
+</table>
 
 <details>
 <summary><b>Training loss and validation curves per model</b></summary>
 
-<p align="center"><img src="images/training_vs_validation/tcn.png" alt="TCN training curves" width="720"></p>
-<p align="center"><img src="images/training_vs_validation/lstm.png" alt="LSTM training curves" width="720"></p>
-<p align="center"><img src="images/training_vs_validation/transformer.png" alt="Transformer training curves" width="720"></p>
-<p align="center"><img src="images/training_vs_validation/ssm.png" alt="SSM training curves" width="720"></p>
+<p align="center"><img src="./images/training_vs_validation/tcn.png" align="center" alt="TCN training curves" width="720"></p>
+<p align="center"><img src="./images/training_vs_validation/lstm.png" align="center" alt="LSTM training curves" width="720"></p>
+<p align="center"><img src="./images/training_vs_validation/transformer.png" align="center" alt="Transformer training curves" width="720"></p>
+<p align="center"><img src="./images/training_vs_validation/ssm.png" align="center" alt="SSM training curves" width="720"></p>
 
 </details>
 
@@ -423,7 +430,7 @@ Only about 1–3% of the signal comes from the non-linear part. **The force → 
 
 For me, this is one of the most useful conclusions from the project: start from a linear model that captures the physics, then let the neural network fix what's left.
 
-<p align="center"><img src="images/hybrid_val_curve.png" alt="Hybrid FIR + TCN validation curve" width="720"></p>
+<p align="center"><img src="./images/hybrid_val_curve.png" align="center" alt="Hybrid FIR + TCN validation curve" width="720"></p>
 
 ---
 
@@ -457,8 +464,8 @@ Since TCN was the best standalone architecture, I ran a hyperparameter search wi
 
 The optimiser consistently picked the **biggest, deepest TCN with the widest kernel and almost no dropout**. With kernel 5 and 7 blocks, the receptive field is about 1 + 2·4·127 ≈ **1,017 samples ≈ 10 ms**. That fits the window sweep, where longer history kept helping a little on real data.
 
-<p align="center"><img src="images/optuna_history.png" alt="Optuna optimisation history" width="720"></p>
-<p align="center"><img src="images/optuna_importances.png" alt="Optuna hyperparameter importances" width="720"></p>
+<p align="center"><img src="./images/optuna_history.png" align="center" alt="Optuna optimisation history" width="720"></p>
+<p align="center"><img src="./images/optuna_importances.png" align="center" alt="Optuna hyperparameter importances" width="720"></p>
 
 ### Three-seed evaluation
 
@@ -493,7 +500,7 @@ As a control, I trained the *same* TCN **from scratch** on the same 50 ms of rea
 | Sim-trained TCN + fine-tune on 50 ms real | 0.7848 | 0.9318 | 0.4639 | 0.2611 |
 | **TCN from scratch on 50 ms real** | **0.9216** | **0.9614** | **0.2801** | **0.1964** |
 
-![Sim-to-real: zero-shot vs fine-tuned vs from scratch](images/sim_to_real_comparison.png)
+<p align="center"><img src="./images/sim_to_real_comparison.png" align="center" alt="Sim-to-real: zero-shot vs fine-tuned vs from scratch" width="720"></p>
 
 ### Transfer results
 
@@ -525,7 +532,7 @@ All real-data results on the held-out **test** block (3.31 s → 3.81 s), sorted
 | 8 | Patch Causal Transformer | 169,826 | 0.9154 | 0.9458 | 0.2908 | 0.2329 | 142 s |
 | — | Static linear (no history) | 4 | 0.6464 | 0.6808 | 0.5946 | 0.5650 | instant |
 
-<p align="center"><img src="images/final_comparison_bar.png" alt="Test-set comparison across all models" width="720"></p>
+<p align="center"><img src="./images/final_comparison_bar.png" align="center" alt="Test-set comparison across all models" width="720"></p>
 (`Neue Versuchsreihe/Messungen/`)
 ---
 
