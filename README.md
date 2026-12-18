@@ -561,7 +561,7 @@ All real-data results on the held-out **test** block (3.31 s → 3.81 s), sorted
 ```bash
 python -m venv venv
 source venv/bin/activate
-pip install numpy pandas matplotlib scipy scikit-learn statsmodels torch optuna
+pip install -r requirements.txt
 ```
 
 Developed with Python 3.14 and PyTorch 2.14 on Apple Silicon (MPS). CUDA and CPU also work, since the device is picked automatically.
@@ -594,5 +594,5 @@ Developed with Python 3.14 and PyTorch 2.14 on Apple Silicon (MPS). CUDA and CPU
 ---
 
 <p align="center">
-  <i>Thanks for reading ! If you work on machining dynamics, time-series modelling or sim-to-real, let's continue the discussion here in the issue. </i>
+  <i>Thanks for reading ! If you work on machining dynamics, time-series modelling or simulation of data for miling experiments, let's continue the discussion here in the issue. </i>
 </p>
