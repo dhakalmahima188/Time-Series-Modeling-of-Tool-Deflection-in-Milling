@@ -563,9 +563,19 @@ Developed with Python 3.14 and PyTorch 2.14 on Apple Silicon (MPS). CUDA and CPU
 
 ## References
 
-- Bai, Kolter & Koltun (2018). *An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling* (TCN).
-- Gu, Goel & Ré (2022). *Efficiently Modeling Long Sequences with Structured State Spaces* (S4).
-- Gu, Gupta, Goel & Ré (2022). *On the Parameterization and Initialization of Diagonal State Space Models* (S4D).
+
+- Bai, Kolter & Koltun (2018). [*An Empirical Evaluation of Generic Convolutional and Recurrent Networks for Sequence Modeling*](<relevant papers/tcn.pdf>) (TCN).
+- Gu, Goel & Ré (2022). *Efficiently Modeling Long Sequences with Structured State Spaces* (S4). [arXiv:2111.00396](https://arxiv.org/abs/2111.00396).
+- Gu, Gupta, Goel & Ré (2022). *On the Parameterization and Initialization of Diagonal State Space Models* (S4D). [arXiv:2206.11893](https://arxiv.org/abs/2206.11893) · [Local PDF](<relevant papers/ssm.pdf>).
+- Liu et al. (2025). *Timer-XL: Long-Context Transformers for Unified Time Series Forecasting* (ICLR 2025). [Local PDF](<relevant papers/patchcasualtransformers.pdf>).
+- Vaswani et al. (2017). *Attention Is All You Need*. [Local PDF](<relevant papers/attentionIsAllYouNeed.pdf>).
+- Huang, Mao, Zhang & Li (2022). *Spatial-Temporal Convolutional Transformer Network for Multivariate Time Series Forecasting*. *Sensors*, 22, 841. [doi:10.3390/s22030841](https://doi.org/10.3390/s22030841) · [Local PDF](<relevant papers/Spatial-Temporal Convolutional Transformer Network.pdf>).
+- Watanabe (2023). *Tree-Structured Parzen Estimator: Understanding Its Algorithm Components and Their Roles for Better Empirical Performance*. [arXiv:2304.11127](https://arxiv.org/abs/2304.11127) · [Local PDF](<relevant papers/tpse.pdf>).
+- Wiederkehr, Finkeldey & Siebrecht (2024). *Reduction of experimental efforts for predicting milling stability affected by concept drift using transfer learning on multiple machine tools*. *CIRP Annals*, 73, 301–304. [doi:10.1016/j.cirp.2024.04.084](https://doi.org/10.1016/j.cirp.2024.04.084) · [Local PDF](<relevant papers/paper_miling.pdf>).
+- Yue, Gao, Liu, Liang & Wang (2019). *A review of chatter vibration research in milling*. *Chinese Journal of Aeronautics*, 32(2), 215–242. [doi:10.1016/j.cja.2018.11.007](https://doi.org/10.1016/j.cja.2018.11.007) · [Local PDF](<relevant papers/main.pdf>).
+- Campa, López de Lacalle, Lamikiz, Bilbao, Calleja & Peñafiel (2009). *Tool Deflection on Peripheral Milling*. [Local PDF](<relevant papers/l31.pdf>).
+- Nagdiya, Kapoor & Tokekar (2025). *Hybrid Deep Learning Architecture Combining Attention Mechanisms and Recurrent Neural Networks for Enhanced Time Series Analysis*. *Procedia Computer Science*, 258, 3315–3323. [Local PDF](<relevant papers/hybridmodel.pdf>).
+
 - Nie et al. (2023). *A Time Series is Worth 64 Words: Long-term Forecasting with Transformers* (PatchTST, inspiration for the patch transformer).
 - Hochreiter & Schmidhuber (1997). *Long Short-Term Memory*.
 - Akiba et al. (2019). *Optuna: A Next-generation Hyperparameter Optimization Framework*.
