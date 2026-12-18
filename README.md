@@ -533,7 +533,7 @@ All real-data results on the held-out **test** block (3.31 s → 3.81 s), sorted
 | — | Static linear (no history) | 4 | 0.6464 | 0.6808 | 0.5946 | 0.5650 | instant |
 
 <p align="center"><img src="./images/final_comparison_bar.png" align="center" alt="Test-set comparison across all models" width="720"></p>
-(`Neue Versuchsreihe/Messungen/`)
+
 ---
 
 
