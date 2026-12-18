@@ -5,9 +5,9 @@ This blog is about predicting tool deflection from cutting forces, comparing fro
 > **Abstract:** Milling-tool deflection is a dynamic response to cutting forces, shaped by the machine–tool system and its recent operating history. This project investigates causal models for estimating deflection from measured force signals, comparing linear filters and sequence-learning architectures across simulated and experimental data. The experiments examine the role of temporal context, model structure, and simulation-to-experiment transfer, highlighting the importance of representing system dynamics and validating models under realistic conditions.
 
 <p align="center"><img src="./images/hero.png" align="center" alt="Hero image" width="720"></p>
+
+
 ---
-
-
 ## Contents
 
 - [Can a Neural Network Feel a Milling Tool Bend?](#can-a-neural-network-feel-a-milling-tool-bend)  - [](#)
