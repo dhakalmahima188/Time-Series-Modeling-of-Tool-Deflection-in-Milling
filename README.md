@@ -1,10 +1,10 @@
 # Can a Neural Network Feel a Milling Tool Bend?
 
-When a milling tool cuts metal, it bends by a few micrometres. That is enough to cause surface errors, inaccurate dimensions and sometimes a scrapped part. Measuring the bending during production is difficult, but measuring the cutting forces is common. So this project asks:
+When a milling tool cuts metal, it bends by a few micrometres. That is enough to cause surface errors, inaccurate dimensions and sometimes a scrapped part. Measuring the bending during production is difficult, but measuring the cutting forces is common. So in this project we ask:
 
 > If we know the forces acting on the tool, can we predict how much it bends, sample by sample?
 
-I started with the simplest linear model (hehe, the linear regression from my Generalized Linear Models class) and worked up to TCNs, LSTMs, Transformers, state-space models and a hybrid of a linear filter and a neural network. I also tested whether a model trained on simulated data can help with real measurements.
+We start with the simplest linear model (hehe, the linear regression from the Generalized Linear Models class) and work up to TCNs, LSTMs, Transformers, state-space models and a hybrid of a linear filter and a neural network. We also test whether a model trained on simulated data can help with real measurements.
 
 <p align="center"><img src="./images/hero.png" alt="Milling setup with tool, workpiece, clamps and spindle-integrated sensors" width="620"></p>
 
@@ -17,7 +17,7 @@ I started with the simplest linear model (hehe, the linear regression from my Ge
 - **More parameters did not mean better results.** A 1,200-parameter linear filter beat the LSTM, the Transformer and the state-space model on the test data.
 - **Pretraining on simulation did not help.** A model trained from scratch on 50 ms of real data did better than one pretrained on simulation and fine-tuned on the same 50 ms.
 
-All real-data results come from one recording, so they don't show how the models behave under other cutting conditions. See [Limitations](#limitations).
+All real-data results come from one recording, so we can't yet say how the models behave under other cutting conditions. See [Limitations](#limitations).
 
 ## Contents
 
@@ -51,11 +51,11 @@ All real-data results come from one recording, so they don't show how the models
 
 ## The problem
 
-The inputs are two cutting forces, Fx and Fy. The outputs are two tool deflections, dx and dy. All four are time series.
+We have two inputs, the cutting forces Fx and Fy, and two outputs, the tool deflections dx and dy. All four are time series.
 
 <p align="center"><img src="./images/concept_force_to_deflection.png" alt="Force history mapped to tool deflection" width="720"></p>
 
-The deflection does not depend only on the force at the same moment. The tool has mass, stiffness and damping, so after a tooth hits the material it overshoots, vibrates and settles. A simple way to describe this is a mass-spring-damper:
+The deflection does not depend only on the force at the same moment. The tool has mass, stiffness and damping, so after a tooth hits the material it overshoots, vibrates and settles. We can describe this simply as a mass-spring-damper:
 
 $$m\ddot{q} + c\dot{q} + kq = F(t)$$
 
@@ -74,9 +74,9 @@ This has three consequences for the models:
 | Duration | 0.15 s | about 5.12 s |
 | Channels used | Fx, Fy, dx, dy | Fx, Fy, dx, dy |
 | Deflection unit | mm | µm |
-| Notes | Noise-free; also contains Fz and dz, which I don't use | Already filtered |
+| Notes | Noise-free; also contains Fz and dz, which we don't use | Already filtered |
 
-The real recording is `Kraftmod_fz0,05_Drehzahl12595_Ae1_Wz26_V1_filtered.npz`. The file name gives the cutting conditions:
+The real recording is `Kraftmod_fz0,05_Drehzahl12595_Ae1_Wz26_V1_filtered.npz`. From the file name we get the cutting conditions:
 
 | Setting | Value |
 |---|---|
@@ -87,9 +87,9 @@ The real recording is `Kraftmod_fz0,05_Drehzahl12595_Ae1_Wz26_V1_filtered.npz`. 
 
 ## Method
 
-**Trimming.** The real recording has idle sections before and after the cut. I keep the part between the first and last sample where the Fx magnitude exceeds 10% of its maximum, about 1.33 s to 3.81 s.
+**Trimming.** The real recording has idle sections before and after the cut. We keep the part between the first and last sample where the Fx magnitude exceeds 10% of its maximum, about 1.33 s to 3.81 s.
 
-**Splitting.** The data is split in time order, without shuffling:
+**Splitting.** We split the data in time order, without shuffling:
 
 | Block | Share | Real data | Real samples | Simulated samples |
 |---|---|---|---|---|
@@ -97,26 +97,26 @@ The real recording is `Kraftmod_fz0,05_Drehzahl12595_Ae1_Wz26_V1_filtered.npz`. 
 | Validation | 10% | 3.06 to 3.31 s | 24,478 | 355 |
 | Test | 20% | 3.31 to 3.81 s | 49,259 | 801 |
 
-I leave a 3 ms gap between blocks, so the 3 ms force window at the start of one block does not overlap the block before it.
+We leave a 3 ms gap between blocks, so the 3 ms force window at the start of one block does not overlap the block before it.
 
-**Scaling.** For the neural networks, the mean and standard deviation used for normalisation come from the training block only.
+**Scaling.** For the neural networks, we take the mean and standard deviation for normalisation from the training block only.
 
-**Metrics.** I report these separately for dx and dy:
+**Metrics.** We report these separately for dx and dy:
 
 - **R²**: the share of the variance the model explains. 1 is perfect, and 0 is no better than predicting the mean.
 - **NRMSE**: RMSE divided by the standard deviation of the signal. A value of 0.15 means the error is 15% of the signal's standard deviation. Lower is better.
 
-The notebooks also report RMSE in physical units.
+In the notebooks we also report RMSE in physical units.
 
 <p align="center"><img src="./images/data_split_real.png" alt="Train, validation and test blocks shown on the force magnitude" width="720"></p>
 
 ## Simulated data
 
-I used the simulation first, to check the pipeline and build some intuition.
+We use the simulation first, to check the pipeline and build some intuition.
 
 ### Does history help?
 
-I compared two linear models, both fitted with ridge regression:
+We compare two linear models, both fitted with ridge regression:
 
 - **Static**: uses only the current force.
 - **FIR (finite impulse response) filter**: uses a weighted sum of the current and past forces, over a window of *W* samples.
@@ -134,7 +134,7 @@ With history, the error almost disappears. A linear filter reproduces the simula
 
 ### How much history is enough?
 
-These are validation results for different window lengths:
+We try different window lengths and compare them on the validation data:
 
 | Window | Samples | NRMSE dx | NRMSE dy |
 |---|---|---|---|
@@ -153,7 +153,7 @@ The error stops improving at 3 ms.
 
 ### Do neural networks do better?
 
-I trained three models in PyTorch: an FIR filter fitted by gradient descent, a TCN and an S4D state-space model. They are explained [below](#the-models).
+We train three models in PyTorch: an FIR filter fitted by gradient descent, a TCN and an S4D state-space model. We explain them [below](#the-models).
 
 | Model (test data) | Parameters | R² dx | R² dy | NRMSE dx | NRMSE dy | Training time |
 |---|---|---|---|---|---|---|
@@ -161,7 +161,7 @@ I trained three models in PyTorch: an FIR filter fitted by gradient descent, a T
 | **TCN** | 37,794 | **0.99997** | **0.99998** | **0.0056** | **0.0045** | 189 s |
 | S4D | 13,026 | 0.99983 | 0.99991 | 0.0132 | 0.0097 | 281 s |
 
-All three are almost perfect. The simulation was a good test of the pipeline, but it is too easy to tell the models apart.
+All three are almost perfect. The simulation was a good test of the pipeline, but it is too easy for us to tell the models apart.
 
 <details>
 <summary>Validation curves and predictions</summary>
@@ -183,13 +183,13 @@ All three are almost perfect. The simulation was a good test of the pipeline, bu
 | Static (W = 1) | 0.6464 | 0.6808 | 0.5946 | 0.5650 |
 | **FIR, 3 ms (W = 300)** | **0.9606** | **0.9695** | **0.1984** | **0.1746** |
 
-This is the most important result in the project. The current force explains about two thirds of the variance in deflection. With 3 ms of history, a linear model explains about 96%. The difference comes from the tool's dynamics: inertia, damping and vibration that continues after the force changes.
+This is the most important result we found. The current force explains about two thirds of the variance in deflection. With 3 ms of history, a linear model explains about 96%. The difference comes from the tool's dynamics: inertia, damping and vibration that continues after the force changes.
 
 <p align="center"><img src="./images/real_fir_true_vs_pred.png" alt="Real data: FIR prediction and measured deflection" width="720"></p>
 
 ### Choosing the window
 
-These are validation results:
+We repeat the same window test on the real data, again using the validation block:
 
 | Window | Samples | R² dx | R² dy | NRMSE dx | NRMSE dy |
 |---|---|---|---|---|---|
@@ -202,23 +202,23 @@ These are validation results:
 | 7 ms | 700 | 0.9684 | 0.9858 | 0.1778 | 0.1193 |
 | 8 ms | 800 | 0.9686 | 0.9861 | 0.1773 | 0.1178 |
 
-Unlike in the simulation, longer windows keep helping a little. I chose 3 ms, about 0.63 of a spindle revolution, because going to 8 ms needs 2.7 times as many parameters for only about 0.006 more R².
+Unlike in the simulation, longer windows keep helping a little. We choose 3 ms, about 0.63 of a spindle revolution, because going to 8 ms needs 2.7 times as many parameters for only about 0.006 more R².
 
 <p align="center"><img src="./images/real_window_sweep.png" alt="Real data: error against window length" width="720"></p>
 
 ### What the filter learned
 
-This was the part I found most interesting. The FIR weights are an estimate of the system's **impulse response**: how the tool would react to a very short tap, such as a hammer test. Here the estimate comes from normal cutting data.
+This is the part we found most interesting. The FIR weights are an estimate of the system's **impulse response**: how the tool would react to a very short tap, such as a hammer test. Here we get the estimate from normal cutting data.
 
 In the simulation, the weights form smooth, decaying oscillations, as expected from a damped vibrating system. The direct terms (Fx to dx, Fy to dy) are much larger than the cross terms. On the real data, the weights are much noisier and harder to read.
 
 <p align="center"><img src="./images/real_fir_stem.png" alt="Real data: FIR weights for the first 0.5 ms" width="720"></p>
 
-Cross-correlation shows that the deflection follows the force with a short delay: 0.07 ms from Fx to dx and 0.05 ms from Fy to dy.
+Using cross-correlation, we see that the deflection follows the force with a short delay: 0.07 ms from Fx to dx and 0.05 ms from Fy to dy.
 
 ### Is it really the history?
 
-The FIR filter has 600 inputs and the static model has 2, so perhaps it only wins because it has more inputs. To check, I kept the real current force and replaced the past values with fake ones:
+The FIR filter has 600 inputs and the static model has 2, so perhaps it only wins because it has more inputs. To check, we keep the real current force and replace the past values with fake ones:
 
 - **Noise**: random Gaussian values
 - **Shuffled**: real force values in random order
@@ -234,7 +234,7 @@ Fake history does not help, so the improvement comes from the real order of the 
 
 ### What the filter misses
 
-If the FIR filter captured everything, its errors would look like white noise. They don't: the autocorrelation below still shows a clear oscillation. Something remains to be learned, such as nonlinear behaviour or longer history, which is why I tried deep learning next.
+If the FIR filter captured everything, its errors would look like white noise. They don't: the autocorrelation below still shows a clear oscillation. Something remains to be learned, such as nonlinear behaviour or longer history, which is why we try deep learning next.
 
 <p align="center"><img src="./images/real_fir_residual_acf.png" alt="Autocorrelation of the FIR errors on real data" width="720"></p>
 
@@ -242,27 +242,27 @@ If the FIR filter captured everything, its errors would look like white noise. T
 
 ### The models
 
-**FIR.** The same linear filter as before, written as a causal `Conv1d` with 300 weights per input-output pair and trained by gradient descent. This is the baseline.
+**FIR.** The same linear filter as before, written as a causal `Conv1d` with 300 weights per input-output pair and trained by gradient descent. We use it as the baseline.
 
 **TCN (Temporal Convolutional Network).** A stack of causal convolutions with gaps between the inputs (dilations of 1, 2, 4, 8 and so on) and residual connections. Each block looks further back than the one before. With 32 channels, kernel size 3 and 6 blocks, the model sees 253 samples, or about 2.5 ms.
 
 <p align="center"><img src="./images/arch_tcn.png" alt="TCN architecture" width="600"></p>
 
-**LSTM.** Reads the signal one step at a time and carries a hidden state forward. It cannot process time steps in parallel, so training is slow. I used 2 layers with 64 hidden units.
+**LSTM.** Reads the signal one step at a time and carries a hidden state forward. It cannot process time steps in parallel, so training is slow. We use 2 layers with 64 hidden units.
 
 <p align="center"><img src="./images/arch_lstm.png" alt="LSTM cell" width="600"></p>
 
-**Patch Causal Transformer.** Groups the signal into patches of 16 samples and treats each patch as a token. Attention only uses completed earlier patches, and a small causal convolution handles the detail inside the current patch. The two outputs are added. I used 2 layers, 4 attention heads and a model size of 64. The figure shows PatchTST, which inspired this design.
+**Patch Causal Transformer.** Groups the signal into patches of 16 samples and treats each patch as a token. Attention only uses completed earlier patches, and a small causal convolution handles the detail inside the current patch. The two outputs are added. We use 2 layers, 4 attention heads and a model size of 64. The figure shows PatchTST, which inspired this design.
 
 <p align="center"><img src="./images/arch_patch_transformer.png" alt="PatchTST architecture" width="600"></p>
 
-**S4D (diagonal state-space model).** The closest of these models to the physics. Instead of learning every filter weight separately, it learns a small set of complex eigenvalues. The real part sets how fast a mode decays, and the imaginary part sets how fast it oscillates. These generate a long convolution kernel, which is applied with an FFT. I used 3 layers, a model size of 32 and a state size of 32.
+**S4D (diagonal state-space model).** The closest of these models to the physics. Instead of learning every filter weight separately, it learns a small set of complex eigenvalues. The real part sets how fast a mode decays, and the imaginary part sets how fast it oscillates. These generate a long convolution kernel, which is applied with an FFT. We use 3 layers, a model size of 32 and a state size of 32.
 
 <p align="center"><img src="./images/arch_s4d.png" alt="State-space model block diagram" width="600"></p>
 
 ### Training
 
-All models use the same setup:
+We train all models with the same setup:
 
 | Setting | Value |
 |---|---|
@@ -302,7 +302,7 @@ All models use the same setup:
 | Transformer | 0.9443 | 0.9154 | −0.029 |
 | LSTM | 0.9694 | 0.9326 | −0.037 |
 
-The TCN, LSTM and S4D are nearly tied on validation, but only the TCN holds up on test. One possible reason is that conditions change slightly during the cut, and models limited to short, local patterns cope better. I haven't tested this.
+The TCN, LSTM and S4D are nearly tied on validation, but only the TCN holds up on test. One possible reason is that conditions change slightly during the cut, and models limited to short, local patterns cope better. We haven't tested this.
 
 **The Transformer trains fastest but is the least accurate.** Attention is useful for long-range patterns, while the behaviour here is mostly short and local.
 
@@ -339,7 +339,7 @@ The TCN, LSTM and S4D are nearly tied on validation, but only the TCN holds up o
 
 ## Hybrid model
 
-The FIR filter already explains about 96% of the variance, so there is little point in making a neural network learn that part again. The hybrid adds two outputs together:
+The FIR filter already explains about 96% of the variance, so we don't need a neural network to learn that part again. Instead, we add two outputs together:
 
 ```
                 ┌──▶ FIR filter (main linear behaviour) ───┐
@@ -347,12 +347,12 @@ force history ──┤                                          (+)──▶ de
                 └──▶ TCN (what the filter misses) ─────────┘
 ```
 
-I train it in two stages:
+We train it in two stages:
 
-1. **Train only the TCN.** The FIR filter is fitted with ridge regression and frozen. The TCN's last layer starts near zero (weights × 0.01), so the hybrid starts out almost identical to the filter. A small L2 penalty (1e-3) keeps the TCN's output small.
-2. **Train both together.** The filter is unfrozen, and both parts are trained at 0.1 times the original learning rate.
+1. **Train only the TCN.** We fit the FIR filter with ridge regression and freeze it. We start the TCN's last layer near zero (weights × 0.01), so the hybrid starts out almost identical to the filter. A small L2 penalty (1e-3) keeps the TCN's output small.
+2. **Train both together.** We unfreeze the filter and train both parts at 0.1 times the original learning rate.
 
-The TCN here is larger than the one above: 64 channels and 8 blocks, seeing 1,021 samples or about 10 ms.
+Here we use a larger TCN than the one above: 64 channels and 8 blocks, seeing 1,021 samples or about 10 ms.
 
 | Model (test data) | Parameters | R² dx | R² dy | NRMSE dx | NRMSE dy |
 |---|---|---|---|---|---|
@@ -362,15 +362,15 @@ The TCN here is larger than the one above: 64 channels and 8 blocks, seeing 1,02
 
 Compared with the smaller TCN, the hybrid's NRMSE is 23% lower for dx and 9% lower for dy. Some of that gain may come from the larger TCN. The [tuned TCN](#tuning-the-tcn) is a fairer comparison because it sees a similar time span.
 
-I also compared the variance of the TCN branch with the variance of the full output. It was 3.3% for dx and 1.0% for dy, so the FIR filter does most of the work and the network makes a small correction. Treat these as rough numbers: they cover only the first 200 ms of the test block, and the notebook calculates them with unscaled forces, although the model was trained on scaled ones.
+We also compare the variance of the TCN branch with the variance of the full output. It is 3.3% for dx and 1.0% for dy, so the FIR filter does most of the work and the network makes a small correction. We should treat these as rough numbers: they cover only the first 200 ms of the test block, and the notebook calculates them with unscaled forces, although the model was trained on scaled ones.
 
-For me, this is the most useful lesson from the project: start with a linear model that captures the main physics, then let a neural network correct what is left.
+For us, this is the most useful lesson from the project: we start with a linear model that captures the main physics, then let a neural network correct what is left.
 
 <p align="center"><img src="./images/hybrid_val_curve.png" alt="Hybrid model: validation error in both training stages" width="720"></p>
 
 ## Tuning the TCN
 
-The TCN was the best single network, so I tuned it with **Optuna**, using a multivariate TPE sampler and a Hyperband pruner.
+The TCN was the best single network, so we tune it with **Optuna**, using a multivariate TPE sampler and a Hyperband pruner.
 
 | Hyperparameter | Search range | Best value |
 |---|---|---|
@@ -382,11 +382,11 @@ The TCN was the best single network, so I tuned it with **Optuna**, using a mult
 | Blocks | 4 to 7 | 7 |
 | Dropout | 0 to 0.2 | 0.029 |
 
-To save time, each trial was very short: 2 epochs of 30 steps with a batch size of 8. This favours settings that learn quickly, and it leaves the pruner almost nothing to stop early. The best trial was then trained with the full setup.
+To save time, we keep each trial very short: 2 epochs of 30 steps with a batch size of 8. This favours settings that learn quickly, and it leaves the pruner almost nothing to stop early. We then train the best configuration with the full setup.
 
 The search chose the largest network available, with little dropout. It sees 1,017 samples, or about 10 ms, which fits the earlier finding that longer windows still help a little on real data.
 
-I trained the best configuration with three random seeds:
+We do this with three random seeds:
 
 | Model (test data) | Parameters | R² dx | R² dy | NRMSE dx | NRMSE dy |
 |---|---|---|---|---|---|
@@ -399,7 +399,7 @@ The improvement is similar for every seed. The tuned TCN matches the hybrid on d
 <details>
 <summary>Optuna plots</summary>
 
-The study database collects trials from several runs of the notebook. The jumps in the history plot suggest that not all runs used the same setup, so don't read too much into the importance values.
+The study database collects trials from several runs of the notebook. The jumps in the history plot suggest that not all runs used the same setup, so we shouldn't read too much into the importance values.
 
 <p align="center"><img src="./images/optuna_history.png" alt="Optuna optimisation history" width="600"></p>
 <p align="center"><img src="./images/optuna_importances.png" alt="Optuna hyperparameter importances" width="600"></p>
@@ -408,15 +408,15 @@ The study database collects trials from several runs of the notebook. The jumps 
 
 ## From simulation to real data
 
-This was the experiment I was most excited about. Real measurements are expensive and simulations are cheap, so can a simulation replace some of the real data?
+This is the experiment we were most excited about. Real measurements are expensive and simulations are cheap, so can a simulation replace some of the real data?
 
-I compared three versions of the same TCN:
+We compare three versions of the same TCN:
 
 1. **Zero-shot**: trained on simulation and used directly on real data
 2. **Fine-tuned**: trained on simulation, then on 50 ms of real data (about 10 spindle revolutions)
 3. **From scratch**: trained only on the same 50 ms of real data
 
-To make the two datasets compatible, I resampled the real data from 100 to 30 kHz, converted its deflections from µm to mm, removed the sensor offset using the idle section, and applied the scaling from the simulation. The real data was split into 50 ms for training, 12 ms for validation and 2,419 ms for testing.
+To make the two datasets compatible, we resample the real data from 100 to 30 kHz, convert its deflections from µm to mm, remove the sensor offset using the idle section, and apply the scaling from the simulation. We split the real data into 50 ms for training, 12 ms for validation and 2,419 ms for testing.
 
 | Model (test data) | R² dx | R² dy | NRMSE dx | NRMSE dy |
 |---|---|---|---|---|
@@ -426,19 +426,19 @@ To make the two datasets compatible, I resampled the real data from 100 to 30 kH
 
 <p align="center"><img src="./images/sim_to_real_comparison.png" alt="Measured deflection and the three transfer models" width="720"></p>
 
-- **Zero-shot fails.** A negative R² is worse than always predicting the mean. The plot shows peaks at roughly the right time, but about twice too large and followed by swings that are not in the measurement.
+- **Zero-shot fails.** A negative R² is worse than always predicting the mean. In the plot we see peaks at roughly the right time, but about twice too large and followed by swings that are not in the measurement.
 - **Fine-tuning helps a lot, but training from scratch is better.** The validation NRMSE of the fine-tuned model went from 1.05 to 0.29, while the model trained from scratch went from 0.41 to 0.21.
 
-My explanation is that the simulated tool responds differently from the real one, so the pretrained model started with the wrong dynamics. The learning rate may also play a part: fine-tuning used 1e-4 and training from scratch used 1e-3, both for up to 15 epochs. A fairer test would try several learning rates for each.
+Our explanation is that the simulated tool responds differently from the real one, so the pretrained model started with the wrong dynamics. The learning rate may also play a part: fine-tuning used 1e-4 and training from scratch used 1e-3, both for up to 15 epochs. For a fairer test, we should try several learning rates for each.
 
-What I take from this:
+What we take from this:
 
-- Check the simulated impulse response against the real one, for example with a hammer test, before using a simulation for pretraining.
+- Before we use a simulation for pretraining, we should check its impulse response against the real one, for example with a hammer test.
 - A little real data goes a long way. Only 50 ms was enough for an R² of 0.92 to 0.96, so a short calibration cut might be enough in practice.
 
 ## All results
 
-Real data, test block (3.31 to 3.81 s), sorted by R² dx:
+Here we compare all models on the real test block (3.31 to 3.81 s), sorted by R² dx:
 
 | | Model | Parameters | R² dx | R² dy | NRMSE dx | NRMSE dy | Training time |
 |---|---|---|---|---|---|---|---|
@@ -452,16 +452,18 @@ Real data, test block (3.31 to 3.81 s), sorted by R² dx:
 | 8 | Patch Causal Transformer | 169,826 | 0.9154 | 0.9458 | 0.2908 | 0.2329 | 133 s |
 | 9 | Static linear (no history) | 4 | 0.6464 | 0.6808 | 0.5946 | 0.5650 | instant |
 
-The transfer experiment is not included because it uses a different test block and sampling rate.
+We leave out the transfer experiment because it uses a different test block and sampling rate.
 
 ## Limitations
 
-- **One recording.** Training and testing use the same tool, spindle speed, feed and depth of cut. Other conditions still need to be tested.
-- **Mostly one seed.** Only the tuned TCN was trained with several seeds, so small differences between the other models may be chance.
+- **One recording.** We train and test with the same tool, spindle speed, feed and depth of cut. We still need to test other conditions.
+- **Mostly one seed.** We trained only the tuned TCN with several seeds, so small differences between the other models may be chance.
 - **Short gaps between blocks.** The 3 ms gap matches the FIR window, but the hybrid and tuned TCN look back about 10 ms. At the start of validation and test, they see some input forces from the previous block, but never its deflections.
-- **Not tested in real time.** The models are causal, but I haven't measured how fast they run.
+- **Not tested in real time.** The models are causal, but we haven't measured how fast they run.
 
 ## Running the code
+
+First, we set up the environment:
 
 ```bash
 python -m venv venv
@@ -469,9 +471,9 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-I used Python 3.14 and PyTorch 2.14 on Apple Silicon. The notebooks pick CUDA, MPS or CPU automatically.
+We used Python 3.14 and PyTorch 2.14 on Apple Silicon. The notebooks pick CUDA, MPS or CPU automatically.
 
-The data files are **not in this repository**. To run the notebooks, we shluld put them in the folders marked below.
+The data files are **not in this repository**. To run the notebooks, we should put them in the folders marked below.
 
 ```
 .
@@ -483,7 +485,7 @@ The data files are **not in this repository**. To run the notebooks, we shluld p
 ├── relevant papers/                          # PDFs of some references
 ├── archive/, archived.ipynb                  # older notebooks
 │
-│   # not included, add these yourself:
+│   # not included, we add these ourselves:
 ├── simulation/simulated_data/
 │   ├── forces.txt
 │   ├── deflections.txt
